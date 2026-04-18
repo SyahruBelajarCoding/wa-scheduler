@@ -1,0 +1,768 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>WA Scheduler — Dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,300&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #0e1117;
+    --bg2: #151921;
+    --bg3: #1c2230;
+    --surface: #202838;
+    --border: rgba(255,255,255,0.07);
+    --border2: rgba(255,255,255,0.12);
+    --text: #e8eaf0;
+    --text2: #8a92a8;
+    --text3: #5a6278;
+    --accent: #4f8eff;
+    --accent2: #3d7aff;
+    --green: #34d399;
+    --amber: #fbbf24;
+    --red: #f87171;
+    --pink: #f472b6;
+    --radius: 12px;
+    --radius-sm: 8px;
+  }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    line-height: 1.6;
+  }
+
+  /* LAYOUT */
+  .layout {
+    display: grid;
+    grid-template-columns: 260px 1fr;
+    min-height: 100vh;
+  }
+
+  /* SIDEBAR */
+  .sidebar {
+    background: var(--bg2);
+    border-right: 1px solid var(--border);
+    padding: 28px 20px;
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 32px;
+  }
+
+  .logo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .logo-icon {
+    width: 36px; height: 36px;
+    background: linear-gradient(135deg, #25d366, #128c7e);
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px;
+  }
+  .logo-text { font-size: 16px; font-weight: 600; letter-spacing: -0.3px; }
+  .logo-sub  { font-size: 11px; color: var(--text3); letter-spacing: 0.5px; text-transform: uppercase; }
+
+  .stat-grid { display: flex; flex-direction: column; gap: 10px; }
+  .stat-card {
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 14px 16px;
+  }
+  .stat-label { font-size: 11px; color: var(--text3); text-transform: uppercase; letter-spacing: 0.6px; margin-bottom: 4px; }
+  .stat-value { font-size: 22px; font-weight: 600; font-family: 'DM Mono', monospace; }
+  .stat-value.green { color: var(--green); }
+  .stat-value.amber { color: var(--amber); }
+  .stat-value.blue  { color: var(--accent); }
+
+  .config-card {
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 14px 16px;
+    font-size: 13px;
+  }
+  .config-label { color: var(--text3); font-size: 11px; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 8px; }
+  .config-row { display: flex; justify-content: space-between; align-items: center; padding: 3px 0; }
+  .config-key { color: var(--text2); }
+  .config-val { font-family: 'DM Mono', monospace; font-size: 12px; color: var(--accent); }
+  .badge {
+    display: inline-flex; align-items: center; gap: 4px;
+    padding: 2px 8px; border-radius: 20px; font-size: 11px; font-weight: 500;
+  }
+  .badge.ok  { background: rgba(52,211,153,0.12); color: var(--green); }
+  .badge.err { background: rgba(248,113,113,0.12); color: var(--red); }
+
+  .test-btn {
+    width: 100%;
+    background: rgba(79,142,255,0.1);
+    border: 1px solid rgba(79,142,255,0.25);
+    color: var(--accent);
+    border-radius: var(--radius-sm);
+    padding: 10px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s;
+    margin-top: 8px;
+  }
+  .test-btn:hover { background: rgba(79,142,255,0.18); }
+
+  /* MAIN */
+  .main {
+    padding: 32px 40px;
+    max-width: 900px;
+  }
+
+  .page-header {
+    margin-bottom: 28px;
+  }
+  .page-title { font-size: 26px; font-weight: 600; letter-spacing: -0.5px; }
+  .page-sub { color: var(--text2); font-size: 14px; margin-top: 4px; }
+
+  /* ADD FORM */
+  .add-form {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px 24px;
+    margin-bottom: 24px;
+    display: flex;
+    gap: 12px;
+    align-items: flex-end;
+  }
+  .form-group { display: flex; flex-direction: column; gap: 6px; }
+  .form-group label { font-size: 12px; color: var(--text3); text-transform: uppercase; letter-spacing: 0.5px; }
+  .form-input {
+    background: var(--bg3);
+    border: 1px solid var(--border2);
+    color: var(--text);
+    border-radius: var(--radius-sm);
+    padding: 9px 12px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  .form-input:focus { border-color: var(--accent); }
+  .form-input::placeholder { color: var(--text3); }
+  input[type="time"].form-input { width: 120px; color-scheme: dark; }
+  .form-group.grow { flex: 1; }
+  .add-btn {
+    background: var(--accent);
+    color: #fff;
+    border: none;
+    border-radius: var(--radius-sm);
+    padding: 9px 20px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background 0.2s;
+    white-space: nowrap;
+  }
+  .add-btn:hover { background: var(--accent2); }
+
+  /* FILTERS */
+  .filters {
+    display: flex; gap: 8px; margin-bottom: 16px;
+  }
+  .filter-btn {
+    background: transparent;
+    border: 1px solid var(--border2);
+    color: var(--text2);
+    border-radius: 20px;
+    padding: 5px 14px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .filter-btn.active {
+    background: rgba(79,142,255,0.12);
+    border-color: rgba(79,142,255,0.4);
+    color: var(--accent);
+  }
+
+  /* SCHEDULE LIST */
+  .schedule-list { display: flex; flex-direction: column; gap: 8px; }
+
+  .schedule-item {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px 18px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    transition: border-color 0.2s, transform 0.15s;
+    animation: slideIn 0.25s ease;
+  }
+  .schedule-item:hover { border-color: var(--border2); }
+  .schedule-item.done { opacity: 0.45; }
+
+  @keyframes slideIn {
+    from { opacity: 0; transform: translateY(-8px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .check-btn {
+    width: 22px; height: 22px; min-width: 22px;
+    border-radius: 50%;
+    border: 2px solid var(--border2);
+    background: transparent;
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    transition: all 0.2s;
+    color: transparent;
+    font-size: 11px;
+  }
+  .check-btn:hover { border-color: var(--green); }
+  .schedule-item.done .check-btn {
+    background: var(--green);
+    border-color: var(--green);
+    color: #0e1117;
+  }
+
+  .time-badge {
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+    color: var(--accent);
+    background: rgba(79,142,255,0.1);
+    border: 1px solid rgba(79,142,255,0.2);
+    padding: 2px 8px;
+    border-radius: 6px;
+    min-width: 52px;
+    text-align: center;
+  }
+  .time-badge.no-time {
+    color: var(--text3);
+    background: var(--bg3);
+    border-color: var(--border);
+  }
+
+  .activity-text {
+    flex: 1;
+    font-size: 14px;
+    font-weight: 400;
+  }
+  .schedule-item.done .activity-text { text-decoration: line-through; }
+
+  .item-meta { font-size: 11px; color: var(--text3); }
+
+  .delete-btn {
+    background: transparent;
+    border: none;
+    color: var(--text3);
+    cursor: pointer;
+    padding: 4px 6px;
+    border-radius: 6px;
+    font-size: 14px;
+    transition: color 0.2s, background 0.2s;
+    opacity: 0;
+  }
+  .schedule-item:hover .delete-btn { opacity: 1; }
+  .delete-btn:hover { color: var(--red); background: rgba(248,113,113,0.1); }
+
+  /* EMPTY STATE */
+  .empty-state {
+    text-align: center;
+    padding: 48px 24px;
+    color: var(--text3);
+  }
+  .empty-icon { font-size: 36px; margin-bottom: 12px; }
+  .empty-text { font-size: 15px; }
+  .empty-sub  { font-size: 13px; margin-top: 4px; }
+
+  /* LOGS */
+  .logs-section { margin-top: 32px; }
+  .section-title {
+    font-size: 13px; font-weight: 500;
+    color: var(--text3); text-transform: uppercase; letter-spacing: 0.6px;
+    margin-bottom: 12px;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .section-title::after { content:''; flex:1; height:1px; background:var(--border); }
+
+  .log-list { display: flex; flex-direction: column; gap: 4px; max-height: 220px; overflow-y: auto; }
+  .log-item {
+    display: flex; align-items: flex-start; gap: 10px;
+    font-size: 12px; font-family: 'DM Mono', monospace;
+    padding: 5px 10px; border-radius: 6px;
+    background: var(--bg2);
+  }
+  .log-time { color: var(--text3); min-width: 70px; }
+  .log-msg  { color: var(--text2); flex: 1; }
+  .log-item.success .log-msg { color: var(--green); }
+  .log-item.error   .log-msg { color: var(--red); }
+  .log-item.warning .log-msg { color: var(--amber); }
+  .log-item.incoming .log-msg { color: var(--pink); }
+
+  /* TOAST */
+  .toast {
+    position: fixed; bottom: 24px; right: 24px;
+    background: var(--surface);
+    border: 1px solid var(--border2);
+    color: var(--text);
+    padding: 12px 18px;
+    border-radius: var(--radius-sm);
+    font-size: 13px;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.4);
+    transform: translateY(20px); opacity: 0;
+    transition: all 0.25s;
+    z-index: 999;
+  }
+  .toast.show { transform: translateY(0); opacity: 1; }
+
+  /* WA PREVIEW */
+  .wa-section { margin-top: 32px; }
+  .wa-preview {
+    background: #0b141a;
+    border-radius: var(--radius);
+    border: 1px solid var(--border);
+    overflow: hidden;
+  }
+  .wa-header {
+    background: #1f2c34;
+    padding: 10px 16px;
+    display: flex; align-items: center; gap: 10px;
+    font-size: 14px; font-weight: 500;
+  }
+  .wa-avatar {
+    width: 32px; height: 32px;
+    background: linear-gradient(135deg, #25d366, #128c7e);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px;
+  }
+  .wa-body { padding: 16px; display: flex; flex-direction: column; gap: 8px; max-height: 280px; overflow-y: auto; }
+  .wa-bubble {
+    background: #202c33;
+    border-radius: 8px 8px 8px 0;
+    padding: 8px 12px;
+    max-width: 85%;
+    align-self: flex-start;
+    font-size: 13px;
+    line-height: 1.5;
+    white-space: pre-line;
+    word-break: break-word;
+  }
+  .wa-bubble.sent {
+    background: #005c4b;
+    border-radius: 8px 8px 0 8px;
+    align-self: flex-end;
+  }
+  .wa-bubble b { font-weight: 600; }
+  .wa-bubble em { font-style: italic; color: #8a9ba8; }
+
+  .wa-input-row {
+    background: #1f2c34;
+    padding: 8px 12px;
+    display: flex; gap: 8px; align-items: center;
+  }
+  .wa-input {
+    flex: 1;
+    background: #2a3942;
+    border: none;
+    border-radius: 20px;
+    padding: 8px 14px;
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    outline: none;
+  }
+  .wa-input::placeholder { color: #506069; }
+  .wa-send {
+    width: 36px; height: 36px;
+    background: #00a884;
+    border: none; border-radius: 50%;
+    color: white; font-size: 16px;
+    cursor: pointer; display: flex; align-items: center; justify-content: center;
+    transition: background 0.2s;
+  }
+  .wa-send:hover { background: #00917a; }
+
+  @media (max-width: 768px) {
+    .layout { grid-template-columns: 1fr; }
+    .sidebar { position: static; height: auto; }
+    .main { padding: 20px; }
+    .add-form { flex-direction: column; }
+    input[type="time"].form-input { width: 100%; }
+  }
+</style>
+</head>
+<body>
+<div class="layout">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="logo">
+      <div class="logo-icon">📅</div>
+      <div>
+        <div class="logo-text">WA Scheduler</div>
+        <div class="logo-sub">Dashboard</div>
+      </div>
+    </div>
+
+    <div class="stat-grid">
+      <div class="stat-card">
+        <div class="stat-label">Total Jadwal</div>
+        <div class="stat-value blue" id="stat-total">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Selesai Hari Ini</div>
+        <div class="stat-value green" id="stat-done">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Belum Selesai</div>
+        <div class="stat-value amber" id="stat-pending">0</div>
+      </div>
+    </div>
+
+    <div class="config-card">
+      <div class="config-label">Konfigurasi</div>
+      <div class="config-row">
+        <span class="config-key">Pengingat</span>
+        <span class="config-val" id="cfg-time">07:00</span>
+      </div>
+      <div class="config-row">
+        <span class="config-key">Twilio</span>
+        <span id="cfg-twilio"><span class="badge err">Belum diset</span></span>
+      </div>
+      <div class="config-row">
+        <span class="config-key">Nomor WA</span>
+        <span class="config-val" id="cfg-number">—</span>
+      </div>
+      <button class="test-btn" onclick="testReminder()">🔔 Tes Pengingat Pagi</button>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <main class="main">
+    <div class="page-header">
+      <div class="page-title">Jadwal Hari Ini 🗓️</div>
+      <div class="page-sub" id="today-date">Memuat...</div>
+    </div>
+
+    <!-- ADD FORM -->
+    <div class="add-form">
+      <div class="form-group">
+        <label>Jam</label>
+        <input type="time" id="new-time" class="form-input">
+      </div>
+      <div class="form-group grow">
+        <label>Kegiatan</label>
+        <input type="text" id="new-activity" class="form-input" placeholder="Contoh: Meeting dengan tim..." onkeydown="if(event.key==='Enter')addSchedule()">
+      </div>
+      <button class="add-btn" onclick="addSchedule()">+ Tambah</button>
+    </div>
+
+    <!-- FILTERS -->
+    <div class="filters">
+      <button class="filter-btn active" onclick="setFilter('all', this)">Semua</button>
+      <button class="filter-btn" onclick="setFilter('pending', this)">Belum Selesai</button>
+      <button class="filter-btn" onclick="setFilter('done', this)">Selesai ✅</button>
+    </div>
+
+    <!-- LIST -->
+    <div class="schedule-list" id="schedule-list"></div>
+
+    <!-- WA SIMULATOR -->
+    <div class="wa-section">
+      <div class="section-title">Simulasi Chat WhatsApp</div>
+      <div class="wa-preview">
+        <div class="wa-header">
+          <div class="wa-avatar">🤖</div>
+          <div>
+            <div>Asisten Jadwal</div>
+            <div style="font-size:11px;color:#8a9ba8;font-weight:400">online</div>
+          </div>
+        </div>
+        <div class="wa-body" id="wa-chat">
+          <div class="wa-bubble">Halo! 👋 Saya adalah *Asisten Jadwal* kamu.
+
+*Cara pakai:*
+• Kirim jadwal: _09:00 Meeting kantor_
+• Lihat jadwal: _daftar_
+• Tandai selesai: _selesai 1_
+• Hapus jadwal: _hapus 2_
+
+Coba kirim jadwalmu sekarang! 😊</div>
+        </div>
+        <div class="wa-input-row">
+          <input type="text" class="wa-input" id="wa-input" placeholder="Ketik pesan..." onkeydown="if(event.key==='Enter')simulateSend()">
+          <button class="wa-send" onclick="simulateSend()">➤</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- LOGS -->
+    <div class="logs-section">
+      <div class="section-title">Log Aktivitas</div>
+      <div class="log-list" id="log-list">
+        <div class="log-item"><span class="log-time">—</span><span class="log-msg">Memuat log...</span></div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+let schedules = [];
+let currentFilter = 'all';
+
+// ─── INIT ─────────────────────────────────────────────────────────
+document.addEventListener('DOMContentLoaded', () => {
+  const d = new Date();
+  document.getElementById('today-date').textContent = d.toLocaleDateString('id-ID', {
+    weekday: 'long', day: 'numeric', month: 'long', year: 'numeric'
+  });
+  fetchAll();
+  setInterval(fetchAll, 5000); // auto-refresh setiap 5 detik
+});
+
+async function fetchAll() {
+  await Promise.all([fetchSchedules(), fetchLogs(), fetchConfig()]);
+}
+
+// ─── FETCH JADWAL ─────────────────────────────────────────────────
+async function fetchSchedules() {
+  try {
+    const res = await fetch('/api/schedules');
+    schedules = await res.json();
+    renderSchedules();
+    renderStats();
+  } catch(e) { console.error(e); }
+}
+
+async function fetchLogs() {
+  try {
+    const res = await fetch('/api/logs');
+    const logs = await res.json();
+    renderLogs(logs);
+  } catch(e) {}
+}
+
+async function fetchConfig() {
+  try {
+    const res = await fetch('/api/config');
+    const cfg = await res.json();
+    document.getElementById('cfg-time').textContent = cfg.reminderTime || '07:00';
+    document.getElementById('cfg-number').textContent = (cfg.toNumber || '').replace('whatsapp:', '');
+    document.getElementById('cfg-twilio').innerHTML = cfg.twilioConfigured
+      ? '<span class="badge ok">✓ Terhubung</span>'
+      : '<span class="badge err">Belum diset</span>';
+  } catch(e) {}
+}
+
+// ─── RENDER ───────────────────────────────────────────────────────
+function renderSchedules() {
+  const list = document.getElementById('schedule-list');
+
+  let filtered = [...schedules];
+  if (currentFilter === 'pending') filtered = filtered.filter(s => !s.done);
+  if (currentFilter === 'done')    filtered = filtered.filter(s => s.done);
+
+  const sorted = filtered.sort((a, b) => {
+    if (!a.time && !b.time) return 0;
+    if (!a.time) return 1;
+    if (!b.time) return -1;
+    return a.time.localeCompare(b.time);
+  });
+
+  if (!sorted.length) {
+    list.innerHTML = `<div class="empty-state">
+      <div class="empty-icon">📭</div>
+      <div class="empty-text">${currentFilter === 'all' ? 'Belum ada jadwal' : 'Tidak ada jadwal'}</div>
+      <div class="empty-sub">${currentFilter === 'all' ? 'Tambah kegiatan di atas atau chat via WhatsApp' : ''}</div>
+    </div>`;
+    return;
+  }
+
+  list.innerHTML = sorted.map(s => {
+    const timeHtml = s.time
+      ? `<span class="time-badge">${s.time}</span>`
+      : `<span class="time-badge no-time">📌</span>`;
+
+    const created = new Date(s.createdAt).toLocaleTimeString('id-ID', { hour:'2-digit', minute:'2-digit' });
+
+    return `<div class="schedule-item ${s.done ? 'done' : ''}" data-id="${s.id}">
+      <button class="check-btn" onclick="toggleDone(${s.id})" title="Tandai selesai">${s.done ? '✓' : ''}</button>
+      ${timeHtml}
+      <span class="activity-text">${escapeHtml(s.activity)}</span>
+      <span class="item-meta">ditambah ${created}</span>
+      <button class="delete-btn" onclick="deleteSchedule(${s.id})" title="Hapus">✕</button>
+    </div>`;
+  }).join('');
+}
+
+function renderStats() {
+  const total   = schedules.length;
+  const done    = schedules.filter(s => s.done).length;
+  const pending = total - done;
+  document.getElementById('stat-total').textContent   = total;
+  document.getElementById('stat-done').textContent    = done;
+  document.getElementById('stat-pending').textContent = pending;
+}
+
+function renderLogs(logs) {
+  const list = document.getElementById('log-list');
+  if (!logs.length) { list.innerHTML = '<div class="log-item"><span class="log-time">—</span><span class="log-msg">Belum ada aktivitas</span></div>'; return; }
+  list.innerHTML = logs.slice(0, 20).map(log => {
+    const t = new Date(log.time).toLocaleTimeString('id-ID', { hour:'2-digit', minute:'2-digit' });
+    return `<div class="log-item ${log.type || 'info'}">
+      <span class="log-time">${t}</span>
+      <span class="log-msg">${escapeHtml(log.message)}</span>
+    </div>`;
+  }).join('');
+}
+
+// ─── ACTIONS ─────────────────────────────────────────────────────
+async function addSchedule() {
+  const time     = document.getElementById('new-time').value;
+  const activity = document.getElementById('new-activity').value.trim();
+  if (!activity) { showToast('⚠️ Isi dulu nama kegiatannya!'); return; }
+
+  try {
+    await fetch('/api/schedules', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ time: time || null, activity }),
+    });
+    document.getElementById('new-time').value = '';
+    document.getElementById('new-activity').value = '';
+    showToast('✅ Jadwal ditambahkan!');
+    fetchSchedules();
+  } catch(e) { showToast('❌ Gagal menambahkan jadwal'); }
+}
+
+async function toggleDone(id) {
+  const s = schedules.find(x => x.id === id);
+  if (!s) return;
+  try {
+    await fetch(`/api/schedules/${id}`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ done: !s.done }),
+    });
+    fetchSchedules();
+  } catch(e) {}
+}
+
+async function deleteSchedule(id) {
+  const s = schedules.find(x => x.id === id);
+  if (!confirm(`Hapus jadwal "${s?.activity}"?`)) return;
+  try {
+    await fetch(`/api/schedules/${id}`, { method: 'DELETE' });
+    showToast('🗑️ Jadwal dihapus');
+    fetchSchedules();
+  } catch(e) {}
+}
+
+async function testReminder() {
+  try {
+    const res = await fetch('/api/test-reminder', { method: 'POST' });
+    const data = await res.json();
+    showToast(data.ok ? '🔔 Pengingat tes terkirim!' : '❌ ' + data.error);
+  } catch(e) { showToast('❌ Gagal mengirim tes'); }
+}
+
+function setFilter(f, btn) {
+  currentFilter = f;
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderSchedules();
+}
+
+// ─── WA SIMULATOR ─────────────────────────────────────────────────
+async function simulateSend() {
+  const input = document.getElementById('wa-input');
+  const msg = input.value.trim();
+  if (!msg) return;
+  input.value = '';
+
+  addWaBubble(msg, true);
+
+  try {
+    const res = await fetch('/webhook', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: new URLSearchParams({ Body: msg, From: 'whatsapp:+62000000000' }),
+    });
+    // Fetch balasan dari log terbaru
+    await new Promise(r => setTimeout(r, 300));
+    await fetchSchedules();
+
+    // Simulasi balasan dari bot
+    const simReply = await getSimulatedReply(msg);
+    addWaBubble(simReply, false);
+  } catch(e) {
+    addWaBubble('❌ Server tidak merespons. Pastikan server berjalan.', false);
+  }
+}
+
+async function getSimulatedReply(msg) {
+  try {
+    const res = await fetch('/api/schedules');
+    const data = await res.json();
+    const lower = msg.toLowerCase().trim();
+
+    if (lower.includes('lihat') || lower.includes('daftar') || lower.includes('list')) {
+      if (!data.length) return '📋 Jadwalmu masih kosong.\n\nKirim jadwal seperti ini:\n• 09:00 Meeting kantor\n• 13:30 Makan siang';
+      const sorted = [...data].sort((a,b) => (!a.time&&!b.time)?0:(!a.time)?1:(!b.time)?-1:a.time.localeCompare(b.time));
+      let reply = '📋 *JADWAL HARI INI*\n\n';
+      sorted.forEach((s,i) => reply += `${s.done?'✅':'⏰'} ${i+1}. ${s.time?'*'+s.time+'*  ':'📌  '}${s.activity}\n`);
+      return reply;
+    }
+
+    const timeMatch = msg.match(/(\d{1,2})[:\.](\d{2})\s+(.+)/);
+    if (timeMatch) {
+      return `✅ *Jadwal ditambahkan!*\n\n⏰ jam *${timeMatch[1]}:${timeMatch[2]}*\n📝 ${timeMatch[3]}\n\nKetik *"daftar"* untuk lihat semua jadwal.`;
+    }
+
+    const hapusMatch = msg.match(/^hapus\s+(\d+)/i);
+    if (hapusMatch) return `🗑️ Jadwal #${hapusMatch[1]} dihapus.`;
+
+    const selesaiMatch = msg.match(/^selesai\s+(\d+)/i);
+    if (selesaiMatch) return `✅ *Selesai!* Good job! 🎉`;
+
+    return `Halo! 👋 Saya adalah *Asisten Jadwal* kamu.\n\n*Cara pakai:*\n• 09:00 Meeting kantor\n• daftar\n• selesai 1\n• hapus 2`;
+  } catch { return '...'; }
+}
+
+function addWaBubble(text, isSent) {
+  const chat = document.getElementById('wa-chat');
+  const div = document.createElement('div');
+  div.className = `wa-bubble ${isSent ? 'sent' : ''}`;
+  div.textContent = text;
+  chat.appendChild(div);
+  chat.scrollTop = chat.scrollHeight;
+}
+
+// ─── UTILS ────────────────────────────────────────────────────────
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 3000);
+}
+
+function escapeHtml(s) {
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+</script>
+</body>
+</html>
